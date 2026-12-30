@@ -5,6 +5,7 @@ import { t, tr } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
 import { programName } from '../lib/ui.js';
 import { setting } from '../shell.js';
+import { socialLinks } from '../lib/social.js';
 
 const section = (h, ...paras) => html`<section class="prose-block"><h2>${h}</h2>${paras.map((p) => html`<p>${p}</p>`)}</section>`;
 
@@ -43,6 +44,7 @@ function contact() {
           </ul>
           ${!email && !phone ? html`<p class="muted-text">${tr('Contact details are being set up. Please check back soon.', 'Mawasiliano yanaandaliwa. Tafadhali rudi hivi karibuni.')}</p>` : ''}
           ${email ? html`<a class="btn btn-primary" href="mailto:${email}?subject=TerraVault">${raw(icon('send', 18))}${tr('Send an email', 'Tuma barua pepe')}</a>` : ''}
+          ${socialLinks({ labels: true, title: tr('Follow and message us', 'Tufuate na utuandikie') })}
         </div>
         <div class="contact-card">
           <h2>${tr('Asking to use our material?', 'Unaomba kutumia vifaa vyetu?')}</h2>
