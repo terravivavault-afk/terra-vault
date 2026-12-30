@@ -389,9 +389,23 @@ export async function openShareModal({ asset = null, collection = null }) {
       box.hidden = false;
       box.innerHTML = html`<div class="created-link"><b>${tr('Share created', 'Ushiriki umeundwa')}</b>
         <div class="copy-row"><input class="input" readonly value="${url}" aria-label="Link"><button class="btn btn-ghost" id="cp" type="button">${raw(icon('copy', 16))}${t('common.copy')}</button></div>
-        ${mode === 'person' ? html`<a class="btn btn-ghost btn-sm" href="mailto:${email}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(tr('I shared this with you on TerraVault. Sign in with this email address to open it:\n', 'Nimekushirikisha hii kupitia TerraVault. Ingia kwa barua pepe hii kuifungua:\n') + url)}">${raw(icon('mail', 16))}${tr('Write an email', 'Andika barua pepe')}</a>
+        ${mode === 'person' ? html`<p class="hint-text" id="mailStatus" role="status">${tr('Sending the invitation email…', 'Inatuma barua pepe ya mwaliko…')}</p>
+        <a class="btn btn-ghost btn-sm" id="mailFallback" hidden href="mailto:${email}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(tr('I shared this with you on TerraVault. Sign in with this email address to open it:\n', 'Nimekushirikisha hii kupitia TerraVault. Ingia kwa barua pepe hii kuifungua:\n') + url)}">${raw(icon('mail', 16))}${tr('Write an email yourself', 'Andika barua pepe mwenyewe')}</a>
         <small class="hint-text">${tr('If they have no account yet, ask an administrator to invite this email address first.', 'Ikiwa hawana akaunti bado, muulize msimamizi aalike barua pepe hii kwanza.')}</small>` : ''}</div>`.s;
       box.querySelector('#cp').onclick = async () => { await copyText(url); toast(tr('Link copied.', 'Kiungo kimenakiliwa.'), 'success'); };
+      if (mode === 'person') {
+        const status = box.querySelector('#mailStatus');
+        const fail = (msg) => { status.textContent = msg; box.querySelector('#mailFallback').hidden = false; };
+        try {
+          const { data: res, error: fnErr } = await sb.functions.invoke('send-share-email', { body: { share_id: data.id, lang: state.lang || document.documentElement.lang || 'en' } });
+          if (fnErr || !res?.ok) {
+            fail(tr('The email could not be sent automatically. Copy the link or write the email yourself.', 'Barua pepe haikutumwa moja kwa moja. Nakili kiungo au andika barua pepe mwenyewe.'));
+          } else {
+            status.textContent = tr('Email sent to ', 'Barua pepe imetumwa kwa ') + email + '.';
+            toast(tr('Invitation emailed to ', 'Mwaliko umetumwa kwa ') + email, 'success');
+          }
+        } catch { fail(tr('The email could not be sent automatically. Copy the link or write the email yourself.', 'Barua pepe haikutumwa moja kwa moja. Nakili kiungo au andika barua pepe mwenyewe.')); }
+      }
       form.reset(); setMode(mode); loadList();
     });
   });
