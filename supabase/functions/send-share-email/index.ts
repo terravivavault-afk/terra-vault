@@ -1,6 +1,6 @@
 // TerraVault — send-share-email
 // Emails a named-person share invitation straight to the recipient's inbox.
-// Only the person who created the share (or an administrator) can trigger it.
+// Only the person who created the share (or an administrator) can trigger it, including re-sending.
 // Secrets (set in Supabase -> Edge Functions -> Secrets, never in the repo):
 //   Option A (Google Apps Script, uses your Gmail):
 //     APPS_SCRIPT_URL      the Web App URL (ends in /exec)
@@ -46,8 +46,8 @@ Deno.serve(async (req: Request) => {
     const { data: me } = await admin.from("profiles").select("full_name,email,role").eq("id", user.id).maybeSingle();
     const isAdm = me && ["super_admin", "org_admin"].includes(me.role);
     if (share.created_by !== user.id && !isAdm) return json({ error: "Not allowed." }, 403);
-    if (Date.now() - new Date(share.created_at).getTime() > 24 * 3600 * 1000) {
-      return json({ error: "This share is too old to email. Create a new one." }, 400);
+    if (share.expires_at && new Date(share.expires_at) < new Date()) {
+      return json({ error: "This share has expired." }, 400);
     }
 
     let title = "a file";
