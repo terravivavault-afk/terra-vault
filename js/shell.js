@@ -5,6 +5,7 @@ import { html, raw, mount, $, $$, esc, initials, timeAgo, go, debounce } from '.
 import { icon } from './lib/icons.js';
 import { t, getLang, setLang, tr } from './lib/i18n.js';
 import { closeOnOutside } from './lib/ui.js';
+import { socialLinks } from './lib/social.js';
 
 const root = () => document.getElementById('root');
 let current = null; // { area, view }
@@ -68,6 +69,7 @@ function publicShell() {
             ${brand('#/', true)}
             <p class="foot-slogan">${slogan}</p>
             <p class="foot-small">${tr('TerraVault is the digital asset library of Terraviva, a non-profit organization based in Mwanza, Tanzania.', 'TerraVault ni maktaba ya mali za kidijitali ya Terraviva, shirika lisilo la kiserikali lenye makao yake Mwanza, Tanzania.')}</p>
+            ${socialLinks({ title: tr('Follow us', 'Tufuate') })}
           </div>
           <div>
             <h4>${tr('Library', 'Maktaba')}</h4>
