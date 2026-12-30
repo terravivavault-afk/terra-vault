@@ -1320,3 +1320,22 @@ a.sw-link:hover { background: var(--surface-2); text-decoration: none; border-ra
 .auth-card .row.between { justify-content: center; }
 .auth-card .hint { text-align: left; }
 @media (min-width: 960px) { .auth-art.auth-art-center { padding: var(--s-7) var(--s-8); } .auth-art-center .auth-art-copy { margin-bottom: 0; } }
+
+/* ---- Social media buttons ---- */
+.social { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; margin-top: var(--s-4); }
+.social-title { font: 700 .8rem var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: inherit; opacity: .8; }
+.social-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.social-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: 42px; height: 42px; border-radius: 50%; color: #fff !important; text-decoration: none !important; font: 600 .875rem var(--font-body); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+.social-btn:hover, .social-btn:focus-visible { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 6px 14px rgba(0, 0, 0, .3); text-decoration: none !important; }
+.social-btn:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 2px; }
+.social-labels .social-btn { width: auto; height: 42px; padding: 0 1.1rem; border-radius: 999px; }
+.social-btn.linkedin { background: #0a66c2; }
+.social-btn.youtube { background: #ff0000; }
+.social-btn.facebook { background: #1877f2; }
+.social-btn.instagram { background: linear-gradient(45deg, #f9a03f 0%, #e1306c 50%, #7b3fe4 100%); }
+.social-btn.whatsapp { background: #25d366; }
+.social-btn.email { background: var(--teal); }
+.social-btn .yt-play { fill: #fff; }
+.social-btn.youtube svg path:first-child { fill: #fff; }
+.social-btn.youtube .yt-play { fill: #ff0000; }
+@media print { .social { display: none; } }
