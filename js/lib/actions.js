@@ -286,6 +286,7 @@ export function shareListHtml(shares) {
       <span class="sl-ic">${raw(icon(s.shared_with_email ? 'user' : 'link', 18))}</span>
       <span class="sl-main"><b>${s.shared_with_email || tr('Anyone with the link', 'Yeyote mwenye kiungo')}</b>
         <small>${label} · ${s.expires_at ? tr('until ', 'hadi ') + fmtDate(s.expires_at) : tr('no expiry', 'haina mwisho')} · ${s.access_count || 0} ${tr('opens', 'mara kufunguliwa')}${s.allow_download ? '' : ' · ' + tr('view only', 'kutazama tu')}</small></span>
+      ${st === 'active' && s.shared_with_email ? html`<button class="icon-btn" data-resend="${s.id}" data-email="${s.shared_with_email}" title="${tr('Send the email again', 'Tuma barua pepe tena')}" aria-label="${tr('Send the email again', 'Tuma barua pepe tena')}">${raw(icon('mail', 17))}</button>` : ''}
       ${st === 'active' ? html`<button class="icon-btn" data-copy="${s.token}" title="${t('common.copy')}" aria-label="${tr('Copy link', 'Nakili kiungo')}">${raw(icon('copy', 17))}</button>
         <button class="btn btn-ghost btn-sm" data-revoke="${s.id}">${tr('Revoke', 'Futa')}</button>` : ''}
     </li>`;
@@ -296,6 +297,16 @@ export function bindShareList(root, reload) {
   root.addEventListener('click', async (e) => {
     const c = e.target.closest('[data-copy]');
     if (c) { await copyText(shareUrl(c.dataset.copy)); toast(tr('Link copied.', 'Kiungo kimenakiliwa.'), 'success'); return; }
+    const rs = e.target.closest('[data-resend]');
+    if (rs) {
+      rs.disabled = true;
+      try {
+        const { data: res, error: fnErr } = await sb.functions.invoke('send-share-email', { body: { share_id: rs.dataset.resend, lang: document.documentElement.lang || 'en' } });
+        if (fnErr || !res?.ok) toast(tr('The email could not be sent. Try again or copy the link.', 'Barua pepe haikutumwa. Jaribu tena au nakili kiungo.'), 'error', 6000);
+        else toast(tr('Email sent again to ', 'Barua pepe imetumwa tena kwa ') + rs.dataset.email, 'success');
+      } catch { toast(tr('The email could not be sent. Try again or copy the link.', 'Barua pepe haikutumwa. Jaribu tena au nakili kiungo.'), 'error', 6000); }
+      rs.disabled = false; return;
+    }
     const r = e.target.closest('[data-revoke]');
     if (r) {
       const ok = await confirmDialog({ title: tr('Revoke this share?', 'Futa ushiriki huu?'), message: tr('The link or invitation stops working straight away.', 'Kiungo au mwaliko huacha kufanya kazi mara moja.'), confirmText: tr('Revoke', 'Futa'), danger: true });
